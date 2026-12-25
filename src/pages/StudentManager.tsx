@@ -36,6 +36,7 @@ export const StudentManager: React.FC<StudentManagerProps> = ({ classId, classNa
     const [newStudentName, setNewStudentName] = useState('');
     const [batchNames, setBatchNames] = useState('');
     const [isCreating, setIsCreating] = useState(false);
+    const [guardianConsent, setGuardianConsent] = useState(false);
     const [createdPins, setCreatedPins] = useState<{name: string, pin: string}[]>([]);
     const [selectedStudent, setSelectedStudent] = useState<StudentProfile | null>(null);
     const [resettingPinId, setResettingPinId] = useState<string | null>(null);
@@ -94,7 +95,7 @@ export const StudentManager: React.FC<StudentManagerProps> = ({ classId, classNa
     };
 
     const handleCreateStudent = async (namesList: string[]) => {
-        if (namesList.length === 0) return;
+        if (namesList.length === 0 || !guardianConsent) return;
         setIsCreating(true);
         try {
             // Nomes já cadastrados nesta turma (evita duplicar aluno e fragmentar o progresso dele).
@@ -129,7 +130,8 @@ export const StudentManager: React.FC<StudentManagerProps> = ({ classId, classNa
                     total_score: 0,
                     stars: 0,
                     streak: 1,
-                    last_sync: new Date().toISOString()
+                    last_sync: new Date().toISOString(),
+                    guardian_consent_at: new Date().toISOString()
                 });
                 results.push({ name: cleanName, pin });
             }
@@ -393,13 +395,18 @@ export const StudentManager: React.FC<StudentManagerProps> = ({ classId, classNa
                                                 />
                                                 <button 
                                                     onClick={() => handleCreateStudent([newStudentName])}
-                                                    disabled={isCreating || !newStudentName.trim()}
+                                                    disabled={isCreating || !guardianConsent || !newStudentName.trim()}
                                                     style={{ padding: '10px 20px', background: 'var(--color-blue)', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer' }}
                                                 >
                                                     {isCreating ? '...' : 'Adicionar'}
                                                 </button>
                                             </div>
                                         </div>
+
+                                        <label style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginBottom: '12px', fontSize: '0.9rem' }}>
+                                            <input type="checkbox" checked={guardianConsent} onChange={e => setGuardianConsent(e.target.checked)} />
+                                            <span>Declaro que os responsáveis destes alunos autorizaram, por escrito, o cadastro do nome e do progresso de aprendizagem. A escola guarda as autorizações.</span>
+                                        </label>
 
                                         <div>
                                             <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Adicionar em Lote (Cole a lista)</label>
@@ -411,7 +418,7 @@ export const StudentManager: React.FC<StudentManagerProps> = ({ classId, classNa
                                             />
                                             <button 
                                                 onClick={() => handleCreateStudent(batchNames.split('\n'))}
-                                                disabled={isCreating || !batchNames.trim()}
+                                                disabled={isCreating || !guardianConsent || !batchNames.trim()}
                                                 style={{ width: '100%', padding: '10px', background: '#10b981', color: 'white', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}
                                             >
                                                 {isCreating ? 'Criando...' : 'Importar Lista'}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { DiagnosticEngine, DIAGNOSTIC_MIN_CHALLENGES, type DiagnosticEvidence } from '../core/learning/DiagnosticEngine';
+import { DiagnosticEngine, type DiagnosticEvidence } from '../core/learning/DiagnosticEngine';
 import { MathEngine } from '../core/learning/MathEngine';
 import { DiagnosticProgressService } from '../core/services/DiagnosticProgressService';
 
@@ -35,8 +35,7 @@ export default function Diagnostic() {
         setFeedback(correct ? 'Boa! Vamos ver o próximo desafio.' : 'Boa tentativa! Vamos descobrir mais juntos.');
         window.setTimeout(() => {
             const next = [...evidence, { nodeId: node.id, skillId: node.skillId, isCorrect: correct, supportLevel: 'none' as const }];
-            const completed = next.length >= DIAGNOSTIC_MIN_CHALLENGES
-                && !DiagnosticEngine.getNextNode(currentSubjectId, selectedGrade, next);
+            const completed = !DiagnosticEngine.getNextNode(currentSubjectId, selectedGrade, next);
             const skillEvidence = next.filter(item => item.skillId === node.skillId);
 
             if (completed) {

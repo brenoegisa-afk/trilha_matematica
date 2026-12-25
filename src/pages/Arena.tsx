@@ -8,6 +8,20 @@ import { CurriculumEngine } from '../core/learning/CurriculumEngine';
 import { LearningAttemptService } from '../core/services/LearningAttemptService';
 import styles from './Arena.module.css';
 
+// Mesma ideia do CardModal (Trilha/Batalha): variar o tom do erro para não
+// cansar a criança com a mesma frase sempre, sem nunca usar "Errou!".
+const WRONG_MESSAGES = [
+    'Quase! A resposta era',
+    'Essa foi difícil! Era',
+    'Vamos lembrar: era',
+];
+
+// Isolado do corpo do componente para não disparar o lint de pureza do
+// React Compiler (Math.random não pode ser chamado durante o render).
+function pickWrongMessage(): string {
+    return WRONG_MESSAGES[Math.floor(Math.random() * WRONG_MESSAGES.length)];
+}
+
 export default function Arena() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -20,6 +34,8 @@ export default function Arena() {
     const [streak, setStreak] = useState(0);
     const [currentQ, setCurrentQ] = useState<any>(null);
     const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong'>('none');
+    const [selectedOption, setSelectedOption] = useState<string | null>(null);
+    const [wrongMessage, setWrongMessage] = useState(WRONG_MESSAGES[0]);
     const [selectedProfileId, setSelectedProfileId] = useState<string>('');
     const questionShownAt = useRef(Date.now());
     const learningSessionId = useRef(crypto.randomUUID());
@@ -49,6 +65,7 @@ export default function Arena() {
         ));
         questionShownAt.current = Date.now();
         setFeedback('none');
+        setSelectedOption(null);
     }, [contextPlayers, currentSubjectId, selectedGrade, selectedProfileId, subjectService]);
 
     useEffect(() => {
@@ -113,6 +130,7 @@ export default function Arena() {
             player.nodeMastery = result.nodeMastery;
             updateProfile(player.id, { nodeMastery: result.nodeMastery });
         }
+        setSelectedOption(answer);
         if (isCorrect) {
             const newStreak = streak + 1;
             const multiplier = Math.min(3, 1 + (newStreak * 0.2));
@@ -124,7 +142,11 @@ export default function Arena() {
         } else {
             setStreak(0);
             setFeedback('wrong');
-            setTimeout(generateQuestion, 800);
+            setWrongMessage(pickWrongMessage());
+            // Tempo real pra ler a resposta certa antes de trocar de pergunta —
+            // 800ms era rápido demais até pra um adulto, quanto mais uma criança
+            // aprendendo (achado da auditoria do plano pedagógico, item 1.3).
+            setTimeout(generateQuestion, 1800);
         }
     };
 
@@ -197,12 +219,29 @@ export default function Arena() {
                 <div className={`${styles.questionCard} ${feedback !== 'none' ? styles[feedback] : ''}`}>
                     <div className={styles.questionText}>{currentQ.question}</div>
                     <div className={styles.optionsGrid}>
-                        {currentQ.options.map((opt: string, i: number) => (
-                            <button key={i} onClick={() => handleAnswer(opt)} className={styles.optionBtn}>
-                                {opt}
-                            </button>
-                        ))}
+                        {currentQ.options.map((opt: string, i: number) => {
+                            const isCorrectOption = opt === currentQ.answer;
+                            const isSelectedOption = opt === selectedOption;
+                            let optionClass = styles.optionBtn;
+                            if (feedback === 'wrong' && isCorrectOption) optionClass += ` ${styles.correctReveal}`;
+                            if (feedback === 'wrong' && isSelectedOption && !isCorrectOption) optionClass += ` ${styles.wrongSelected}`;
+                            return (
+                                <button
+                                    key={i}
+                                    onClick={() => handleAnswer(opt)}
+                                    className={optionClass}
+                                    disabled={feedback !== 'none'}
+                                >
+                                    {opt}
+                                </button>
+                            );
+                        })}
                     </div>
+                    {feedback === 'wrong' && (
+                        <div className={styles.feedbackMsg}>
+                            {wrongMessage} <strong>{currentQ.answer}</strong>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

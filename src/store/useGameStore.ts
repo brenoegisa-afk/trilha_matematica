@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import { supabase } from '../utils/supabaseClient';
 import { triggerConfetti } from '../utils/confetti';
 import { playSfx } from '../utils/sfx';
-import { getOrCreateProfile, getGlobalRanking, getSavedProfiles, updateProfile } from '../utils/saveSystem';
 import type { SaveProfile } from '../utils/saveSystem';
+import { saveRemoteProfile, getOrCreateProfile, getGlobalRanking, getSavedProfiles, updateProfile } from '../utils/saveSystem';
 import type { User } from '@supabase/supabase-js';
 
 // Pure function engines — no internal state
@@ -25,6 +25,9 @@ import { LearningAttemptService } from '../core/services/LearningAttemptService'
 import { pickRandomLockedOption, cosmeticKey } from '../core/theme/customization';
 
 import type { Player, Tile, TileType, GameStatus, Question, Enemy, Subject, GameState, Mascot, NodeMastery } from '../core/types';
+
+// Nunca incluir secret_code: o hash do PIN não pode chegar ao navegador.
+const PROFILE_COLUMNS = 'id, name, stars, equipped_avatar, unlocked_avatars, games_played, total_score, equipped_mascot, unlocked_mascots, equipped_hero, hero_config, streak, class_id, user_id, skills_mastery, srs_reviews, node_mastery, tabuada_mastery';
 
 // Stateful engines that still need instances (contain data catalogs, not game state)
 const skillEngine = new SkillEngine();
@@ -776,7 +779,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         refreshPlayers: async () => {
             const { currentUser } = get();
             if (currentUser) {
-                const { data } = await supabase.from('profiles').select('*').eq('user_id', currentUser.id);
+                const { data } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('user_id', currentUser.id);
                 if (data) {
                     const profiles = getSavedProfiles();
                     data.forEach((cloudP: Record<string, unknown>) => {
@@ -784,7 +787,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                         const mapped: SaveProfile = {
                             id: cloudP.id as string,
                             name: cloudP.name as string,
-                            secretCode: cloudP.secret_code as string,
+                            secretCode: profiles[idx]?.secretCode,
                             stars: cloudP.stars as number,
                             equippedAvatar: cloudP.equipped_avatar as string,
                             unlockedAvatars: cloudP.unlocked_avatars as string[],
@@ -836,14 +839,12 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         },
 
         addPlayer: (name, color, code = '0000', classId = '', remoteProfile) => {
-            let profile = getOrCreateProfile(name, code);
-            if (remoteProfile?.id) {
-                profile = updateProfile(profile.id, { ...remoteProfile, id: remoteProfile.id })
-                    || { ...profile, ...remoteProfile, id: remoteProfile.id };
-            }
+            const profile = remoteProfile?.id
+                ? saveRemoteProfile({ ...remoteProfile, id: remoteProfile.id, name })
+                : getOrCreateProfile(name, code);
             const { players, currentUser } = get();
             
-            if (currentUser && !profile.user_id) {
+            if (currentUser && !profile.user_id && !remoteProfile?.id) {
                 import('../utils/saveSystem').then(m => m.updateProfile(profile.id, { user_id: currentUser.id }));
                 profile.user_id = currentUser.id;
             }
@@ -851,7 +852,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                 alert(`${name} já está na fila!`);
                 return profile;
             }
-            if (classId) {
+            if (classId && profile.class_id !== classId) {
                 import('../utils/saveSystem').then(m => m.updateProfile(profile.id, { class_id: classId }));
                 profile.class_id = classId;
             }
