@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import HomeButton from './components/HomeButton/HomeButton';
 import SideNavigation from './components/SideNavigation/SideNavigation';
+import { showsHomeButton } from './components/HomeButton/showsHomeButton';
 
 export default function RootLayout() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const { pathname } = useLocation();
 
     // Auto-close menu when resizing to desktop
     useEffect(() => {
@@ -26,7 +28,8 @@ export default function RootLayout() {
                 background: 'white',
                 borderBottom: '2px solid var(--color-ink)',
                 alignItems: 'center',
-                padding: '0 20px',
+                // abre espaço para o botão da casinha, que fica à esquerda
+                padding: showsHomeButton(pathname) ? '0 20px 0 68px' : '0 20px',
                 position: 'sticky',
                 top: 0,
                 zIndex: 1100,
