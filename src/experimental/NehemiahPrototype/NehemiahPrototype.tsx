@@ -47,7 +47,7 @@ function HistoryModal({ onClose }: { onClose: () => void }) {
 function JourneyMap({ onEnter, onBack }: { onEnter: () => void; onBack?: () => void }) {
   const [notice, setNotice] = useState('')
   return <main className={styles.mapScreen}>
-    {onBack && <button className={styles.backButton} onClick={onBack}>← Voltar ao jogo</button>}
+    {onBack && <button className={styles.backButton} onClick={onBack}>← Voltar</button>}
     <div className={styles.mapSky} aria-hidden="true"><span /><span /><span /></div>
     <header className={styles.mapHeader}><p className={styles.brand}>Trilha dos Campeões</p><h1>Caminhos da Sabedoria</h1><p>Escolha uma região e comece uma jornada de aprendizagem.</p></header>
     <section className={styles.journeyMap} aria-label="Mapa das jornadas">
@@ -95,5 +95,5 @@ export default function NehemiahPrototype() {
     void LearningAttemptService.record(attempt)
   }
   useEffect(() => { document.title = `${title} | Trilha dos Campeões`; window.scrollTo({ top: 0, behavior: 'smooth' }) }, [screen, title])
-  return <div className={styles.prototypeShell}>{screen === 'map' && <JourneyMap onEnter={() => setScreen('intro')} onBack={student ? () => navigate('/setup') : undefined} />}{screen === 'intro' && <Introduction onStart={() => setScreen('mission')} onBack={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{screen === 'mission' && <WallWorld onStage={saveStage} onExit={() => setScreen('map')} onComplete={(result) => { setSummary(result); setScreen('complete') }} />}{screen === 'complete' && summary && <Completion summary={summary} onReplay={() => setScreen('mission')} onMap={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}</div>
+  return <div className={styles.prototypeShell}>{screen === 'map' && <JourneyMap onEnter={() => setScreen('intro')} onBack={() => navigate(student ? '/setup' : '/')} />}{screen === 'intro' && <Introduction onStart={() => setScreen('mission')} onBack={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{screen === 'mission' && <WallWorld onStage={saveStage} onExit={() => setScreen('map')} onComplete={(result) => { setSummary(result); setScreen('complete') }} />}{screen === 'complete' && summary && <Completion summary={summary} onReplay={() => setScreen('mission')} onMap={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}</div>
 }

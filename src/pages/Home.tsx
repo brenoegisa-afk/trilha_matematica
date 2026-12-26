@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import styles from './Home.module.css';
 import '../App.css';
 import { ParentGate } from '../components/ParentGate';
+import { useGame } from '../context/GameContext';
+import { studentEntryPath } from './studentEntry';
 
 // Pilares de valor (falam com o adulto: professor/pai).
 const PILLARS = [
@@ -25,6 +27,7 @@ const PILLARS = [
 
 export default function Home() {
     const navigate = useNavigate();
+    const { players } = useGame();
     const [showGateFor, setShowGateFor] = useState<'teacher' | null>(null);
     const [comingSoon, setComingSoon] = useState(false);
 
@@ -104,8 +107,12 @@ export default function Home() {
                     Coragem, fluência e diversão de verdade — para casa e escola.
                 </p>
 
-                <button className={styles.playButton} style={{ marginTop: 28 }} onClick={() => navigate('/hub')}>
-                    ▶ JOGAR
+                {/* Duas entradas: aluno de uma turma, ou visitante que só quer experimentar */}
+                <button className={styles.playButton} style={{ marginTop: 28 }} onClick={() => navigate(studentEntryPath(players.length))}>
+                    ▶ {players.length > 0 ? 'Continuar jogando' : 'Tenho código da turma'}
+                </button>
+                <button style={{ ...chip('white', 'var(--color-ink)'), marginTop: 24 }} onClick={() => navigate('/prototipo-neemias')}>
+                    🧱 Experimentar agora, sem cadastro
                 </button>
 
                 {/* Atalhos da criança */}
