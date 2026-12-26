@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { wallStudent } from '../experimental/NehemiahPrototype/wallProgress';
 import { DiagnosticProgressService } from '../core/services/DiagnosticProgressService';
 import { DIAGNOSTIC_VERSION } from '../core/learning/DiagnosticEngine';
 import { supabase } from '../utils/supabaseClient';
@@ -396,6 +397,12 @@ export default function Setup() {
                             🎮 JOGAR AGORA!
                         </button>
                     </div>
+
+                    {currentSubjectId === 'math' && wallStudent(players) && (
+                        <button className="btn-primary" style={{ width: '100%', padding: '15px', marginTop: '10px' }} onClick={() => navigate('/prototipo-neemias')}>
+                            🧱 Muro dos Números com {wallStudent(players)!.name}
+                        </button>
+                    )}
                 </div>
             )}
         </div>
