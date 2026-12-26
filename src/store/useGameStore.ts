@@ -11,6 +11,7 @@ import { GameEngine } from '../core/game/GameEngine';
 import { SkillEngine } from '../core/game/SkillEngine';
 import { SubjectService } from '../core/game/SubjectService';
 import { XPEngine } from '../core/gamification/XPEngine';
+import { loadProgress } from '../core/gamification/playerProgress';
 import { StreakEngine } from '../core/gamification/StreakEngine';
 import { AchievementEngine } from '../core/gamification/AchievementEngine';
 import { BattleEngine } from '../core/game/BattleEngine';
@@ -826,8 +827,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                         heroConfig: profile.heroConfig || get().selectedHeroConfig || {},
                         mascot: profile.equippedMascot,
                         streak: profile.streak || 0,
-                        score: profile.totalScore,
-                        level: profile.stars > 100 ? Math.floor(profile.stars / 100) + 1 : 1,
+                        ...loadProgress(profile.totalScore, p.xp),
                         skillsMastery: profile.skillsMastery || [],
                         srsReviews: profile.srsReviews || [],
                         nodeMastery: profile.nodeMastery || {},
@@ -864,7 +864,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
                 unlockedCosmetics: profile.unlockedCosmetics || [],
                 mascot: profile.equippedMascot, streak: profile.streak || 1, class_id: profile.class_id || classId,
                 user_id: profile.user_id || currentUser?.id, currentPosition: 0, inventoryProtectionCount: 0,
-                score: 0, level: 1, xp: 0, achievements: [], hp: 100, maxHp: 100, mascots: [],
+                score: 0, ...loadProgress(profile.totalScore), achievements: [], hp: 100, maxHp: 100, mascots: [],
                 skillsMastery: profile.skillsMastery || [],
                 srsReviews: profile.srsReviews || [],
                 nodeMastery: profile.nodeMastery || {},
@@ -879,7 +879,9 @@ export const useGameStore = create<GameStoreState>((set, get) => {
             learningSessionId = crypto.randomUUID();
             const ranking = await getGlobalRanking();
             const { players } = get();
-            const sortedPlayers = players.map(p => {
+            const sortedPlayers = players.map(player => {
+                // Partida nova: os pontos da anterior não podem ser salvos de novo.
+                const p = { ...player, score: 0, sessionStats: { totalQuestions: 0, correctAnswers: 0, skillsPracticed: {} } };
                 const rankIndex = ranking.findIndex((r: { name: string }) => r.name === p.name);
                 if (rankIndex !== -1 && rankIndex < 3) return { ...p, globalRank: rankIndex + 1 };
                 return p;

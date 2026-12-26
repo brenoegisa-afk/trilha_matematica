@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useGame } from '../../context/GameContext';
 import styles from './SideNavigation.module.css';
+import { showsHomeButton } from '../HomeButton/showsHomeButton';
 
 interface SideNavigationProps {
     isOpen?: boolean;
@@ -36,8 +37,9 @@ export default function SideNavigation({ isOpen, onClose }: SideNavigationProps)
             {isOpen && <div className={styles.overlay} onClick={onClose} />}
             
             <nav className={`${styles.sideNav} ${isOpen ? styles.open : ''}`}>
-                <div className={styles.logo}>
-                    <span className={styles.logoIcon}>🏆</span>
+                {/* O botão da casinha ocupa o lugar do troféu */}
+                <div className={`${styles.logo} ${showsHomeButton(location.pathname) ? styles.withHome : ''}`}>
+                    {!showsHomeButton(location.pathname) && <span className={styles.logoIcon}>🏆</span>}
                     <span className={styles.logoText}>Trilha</span>
                     {onClose && <button className={styles.closeBtn} onClick={onClose}>✕</button>}
                 </div>

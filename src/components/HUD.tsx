@@ -36,7 +36,7 @@ export default function HUD() {
                                 <span className={styles.levelBadge}>Lvl {player.level}</span>
                                 
                                 <div className={styles.statsInline}>
-                                    <span className={styles.statMini}>⭐ {player.score}</span>
+                                    <span className={styles.statMini}>⭐ {player.xp}</span>
                                     <span className={styles.statMini}>🔥 {player.streak || 0}</span>
                                 </div>
                             </div>

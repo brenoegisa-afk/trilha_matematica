@@ -166,7 +166,7 @@ export default function Arena() {
                         >
                             <option value="">Selecione...</option>
                             {contextPlayers.map(p => (
-                                <option key={p.id} value={p.id}>{p.name} (⭐ {p.score})</option>
+                                <option key={p.id} value={p.id}>{p.name} (⭐ {p.xp})</option>
                             ))}
                         </select>
                     </div>
