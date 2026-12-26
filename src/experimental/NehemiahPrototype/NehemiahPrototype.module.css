@@ -178,7 +178,7 @@
   .completeCopy { padding: 35px; }
 }
 @media (max-width: 640px) {
-  .mapHeader { padding-top: 25px; }
+  .mapHeader { padding-top: 76px; }
   .mapHeader h1 { font-size: 2.35rem; }
   .mapHeader > p:last-child { font-size: .86rem; }
   .journeyMap { height: 650px; min-height: 650px; border-width: 5px; border-radius: 30px; }

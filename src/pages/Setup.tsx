@@ -46,6 +46,7 @@ export default function Setup() {
     const [currentClassId, setCurrentClassId] = useState<string | null>(null);
 
     useEffect(() => {
+        window.scrollTo(0, 0); // a rolagem da página anterior escondia o código da turma
         refreshPlayers();
     }, []);
 
@@ -260,32 +261,15 @@ export default function Setup() {
         <div className={styles.setupContainer}>
             <h1 className={styles.title}>Preparar Aventura!</h1>
 
-            {/* Panel 1: Subject Selection */}
+            {/* Turma primeiro: é o que o aluno veio fazer */}
             <div className={styles.panel}>
-                <label className={styles.label}>O que vamos aprender hoje?</label>
-                <div className={styles.cardGrid}>
-                    {availableSubjects.map(sub => (
-                        <div 
-                            key={sub.id}
-                            className={`${styles.islandCard} ${currentSubjectId === sub.id ? styles.activeSubject : ''}`}
-                            onClick={() => setSubject(sub.id)}
-                        >
-                            <span className={styles.islandIcon}>{sub.icon}</span>
-                            <span className={styles.islandText}>{sub.name}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+                <label className={styles.label}>Código da turma ({players.length} na fila)</label>
 
-            {/* Panel 2: Grade Selection */}
-            <div className={styles.panel}>
-                <label className={styles.label}>Nível do Desafio:</label>
-                {renderGradeSelector()}
-            </div>
-
-            {/* Panel 3: Player Creation (Cloud Flow) */}
-            <div className={styles.panel}>
-                <label className={styles.label}>Turma e Jogadores ({players.length} na fila)</label>
+                {players.length > 0 && (
+                    <p style={{ margin: '0 0 12px', fontWeight: 700 }}>
+                        ✅ Herói na fila! Escolha o que aprender e toque em JOGAR AGORA, mais abaixo.
+                    </p>
+                )}
                 
                 {!classStudents ? (
                     <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
@@ -296,7 +280,7 @@ export default function Setup() {
                             style={{ flex: 1, textAlign: 'center', textTransform: 'uppercase' }}
                             value={classCode}
                             onChange={e => setClassCode(e.target.value.toUpperCase())}
-                            placeholder="Código da Turma (Ex: A99B)"
+                            placeholder="Ex: A99B"
                         />
                         <button 
                             className="btn-primary" 
@@ -362,6 +346,35 @@ export default function Setup() {
                         </button>
                     </>
                 )}
+
+                {players.length === 0 && !classStudents && (
+                    <button style={{ width: '100%', fontSize: '1rem' }} onClick={() => navigate('/prototipo-neemias')}>
+                        Não tenho código: experimentar agora
+                    </button>
+                )}
+            </div>
+
+            {/* Panel 1: Subject Selection */}
+            <div className={styles.panel}>
+                <label className={styles.label}>O que vamos aprender hoje?</label>
+                <div className={styles.cardGrid}>
+                    {availableSubjects.map(sub => (
+                        <div 
+                            key={sub.id}
+                            className={`${styles.islandCard} ${currentSubjectId === sub.id ? styles.activeSubject : ''}`}
+                            onClick={() => setSubject(sub.id)}
+                        >
+                            <span className={styles.islandIcon}>{sub.icon}</span>
+                            <span className={styles.islandText}>{sub.name}</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Panel 2: Grade Selection */}
+            <div className={styles.panel}>
+                <label className={styles.label}>Nível do Desafio:</label>
+                {renderGradeSelector()}
             </div>
 
             {/* Panel 4: Queue & Start (Only visible if players exist) */}
@@ -397,6 +410,10 @@ export default function Setup() {
                             🎮 JOGAR AGORA!
                         </button>
                     </div>
+
+                    <button style={{ width: '100%', marginTop: '10px', fontSize: '1rem' }} onClick={() => navigate('/hub')}>
+                        Escolher outro jogo
+                    </button>
 
                     {currentSubjectId === 'math' && wallStudent(players) && (
                         <button className="btn-primary" style={{ width: '100%', padding: '15px', marginTop: '10px' }} onClick={() => navigate('/prototipo-neemias')}>
