@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useGame } from '../../context/GameContext'
+import { LearningAttemptService } from '../../core/services/LearningAttemptService'
+import { updateProfile } from '../../utils/saveSystem'
+import { wallOutcome, wallStudent, type WallStageResult } from './wallProgress'
 import styles from './NehemiahPrototype.module.css'
 import WallWorld from './WallWorld'
 import type { JourneyRegion, PrototypeScreen, WallSummary } from './types'
@@ -39,9 +44,10 @@ function HistoryModal({ onClose }: { onClose: () => void }) {
   </div>
 }
 
-function JourneyMap({ onEnter }: { onEnter: () => void }) {
+function JourneyMap({ onEnter, onBack }: { onEnter: () => void; onBack?: () => void }) {
   const [notice, setNotice] = useState('')
   return <main className={styles.mapScreen}>
+    {onBack && <button className={styles.backButton} onClick={onBack}>← Voltar ao jogo</button>}
     <div className={styles.mapSky} aria-hidden="true"><span /><span /><span /></div>
     <header className={styles.mapHeader}><p className={styles.brand}>Trilha dos Campeões</p><h1>Caminhos da Sabedoria</h1><p>Escolha uma região e comece uma jornada de aprendizagem.</p></header>
     <section className={styles.journeyMap} aria-label="Mapa das jornadas">
@@ -75,6 +81,19 @@ function Completion({ summary, onReplay, onMap, onHistory }: { summary: WallSumm
 
 export default function NehemiahPrototype() {
   const [screen, setScreen] = useState<PrototypeScreen>('map'); const [historyOpen, setHistoryOpen] = useState(false); const [summary, setSummary] = useState<WallSummary | null>(null); const title = useMemo(() => screen === 'map' ? 'Caminhos da Sabedoria' : screen === 'complete' ? 'Missão concluída' : 'Neemias e o Muro dos Números', [screen])
+  const navigate = useNavigate()
+  const { players } = useGame()
+  const student = wallStudent(players)
+  const sessionId = useRef(crypto.randomUUID())
+  const saveStage = (result: WallStageResult) => {
+    // Lê o estado atual: a etapa 3 parte do que a etapa 1 acabou de gravar.
+    const current = wallStudent(useGame.getState().players)
+    if (!current) return
+    const { attempt, nodeMastery } = wallOutcome(current, result, { attemptId: crypto.randomUUID(), sessionId: sessionId.current })
+    useGame.setState(state => ({ players: state.players.map(p => p.id === current.id ? { ...p, nodeMastery } : p) }))
+    updateProfile(current.id, { nodeMastery })
+    void LearningAttemptService.record(attempt)
+  }
   useEffect(() => { document.title = `${title} | Trilha dos Campeões`; window.scrollTo({ top: 0, behavior: 'smooth' }) }, [screen, title])
-  return <div className={styles.prototypeShell}>{screen === 'map' && <JourneyMap onEnter={() => setScreen('intro')} />}{screen === 'intro' && <Introduction onStart={() => setScreen('mission')} onBack={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{screen === 'mission' && <WallWorld onExit={() => setScreen('map')} onComplete={(result) => { setSummary(result); setScreen('complete') }} />}{screen === 'complete' && summary && <Completion summary={summary} onReplay={() => setScreen('mission')} onMap={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}</div>
+  return <div className={styles.prototypeShell}>{screen === 'map' && <JourneyMap onEnter={() => setScreen('intro')} onBack={student ? () => navigate('/setup') : undefined} />}{screen === 'intro' && <Introduction onStart={() => setScreen('mission')} onBack={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{screen === 'mission' && <WallWorld onStage={saveStage} onExit={() => setScreen('map')} onComplete={(result) => { setSummary(result); setScreen('complete') }} />}{screen === 'complete' && summary && <Completion summary={summary} onReplay={() => setScreen('mission')} onMap={() => setScreen('map')} onHistory={() => setHistoryOpen(true)} />}{historyOpen && <HistoryModal onClose={() => setHistoryOpen(false)} />}</div>
 }

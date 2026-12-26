@@ -6,6 +6,7 @@ import mascotAsset from './assets/transparent/mascot-transparent.png'
 import nehemiahAsset from './assets/transparent/nehemiah-transparent.png'
 import { speak, stopSpeaking } from './speak'
 import { addCart, addStone, createGap, createGate, deliverPile, removeStone, shouldHint } from './wallLogic'
+import type { WallStageResult } from './wallProgress'
 import type { MissionStage, WallSummary } from './types'
 
 const WALK_MS = 500
@@ -24,7 +25,9 @@ function Stones({ count }: { count: number }) {
   return <span className={styles.cluster} aria-hidden="true">{Array.from({ length: count }, (_, i) => <i key={i} className={styles.stone} />)}</span>
 }
 
-export default function WallWorld({ onExit, onComplete }: { onExit(): void; onComplete(summary: WallSummary): void }) {
+const now = () => Date.now()
+
+export default function WallWorld({ onExit, onComplete, onStage }: { onExit(): void; onComplete(summary: WallSummary): void; onStage(result: WallStageResult): void }) {
   const [stage, setStage] = useState<MissionStage>(1)
   const [gap, setGap] = useState(createGap)
   const [gate, setGate] = useState(createGate)
@@ -36,6 +39,8 @@ export default function WallWorld({ onExit, onComplete }: { onExit(): void; onCo
   const soundRef = useRef(true)
   const walkTimer = useRef<number | undefined>(undefined)
   const nextTimer = useRef<number | undefined>(undefined)
+  const stageStart = useRef(now())
+  const takenBack = useRef(0)
 
   const instruction = stage === 1 ? `Tragam ${gap.target} pedras!` : stage === 2 ? 'Encham o carrinho com dez pedras.' : `Agora precisamos de ${gate.target} pedras.`
   const hinting = (stage === 1 && shouldHint(gap)) || (stage === 3 && !gate.done && shouldHint(gate))
@@ -77,6 +82,7 @@ export default function WallWorld({ onExit, onComplete }: { onExit(): void; onCo
     walkTimer.current = undefined
     setStatus('')
     setStage(next)
+    stageStart.current = now()
   }
 
   const placeHeld = () => {
@@ -89,7 +95,10 @@ export default function WallWorld({ onExit, onComplete }: { onExit(): void; onCo
     if (result === 'bounced') return say('Não coube. Tente outra pilha.', hint)
     if (result === 'reset') return say('Vamos tentar de outro jeito.', hint)
     say(`${state.placed} pedras`)
-    if (result === 'done') later(1800, () => goToStage(2))
+    if (result === 'done') {
+      onStage({ stage: 1, misses: state.misses, hinted: shouldHint(state), response: state.used.map((i) => state.piles[i]).join('+'), latencyMs: now() - stageStart.current })
+      later(1800, () => goToStage(2))
+    }
   }
 
   const loadCart = () => {
@@ -101,7 +110,8 @@ export default function WallWorld({ onExit, onComplete }: { onExit(): void; onCo
     later(3000, () => goToStage(3))
   }
 
-  const finish = () => {
+  const finish = (state: typeof gate) => {
+    onStage({ stage: 3, misses: state.misses + takenBack.current, hinted: shouldHint(state), response: `1 dezena + ${state.loose}`, latencyMs: now() - stageStart.current })
     say('O portão abriu!')
     later(2500, () => onComplete({ gap: gap.target, parts: gap.used.map((i) => gap.piles[i]), gate: gate.target }))
   }
@@ -110,7 +120,7 @@ export default function WallWorld({ onExit, onComplete }: { onExit(): void; onCo
     const { state, result } = addCart(gate)
     setGate(state)
     if (result === 'bounced') return say('Não coube. Tire algumas pedras.', shouldHint(state) ? HINT : '')
-    if (result === 'done') return finish()
+    if (result === 'done') return finish(state)
     if (result === 'partial') say('Uma dezena!')
   }
 
@@ -118,13 +128,14 @@ export default function WallWorld({ onExit, onComplete }: { onExit(): void; onCo
     const { state, result } = addStone(gate)
     setGate(state)
     if (result === 'ignored') { if (!gate.done) say('Agora use o carrinho.'); return }
-    if (result === 'done') return finish()
+    if (result === 'done') return finish(state)
     say(`${(state.cart ? 10 : 0) + state.loose} pedras`)
   }
 
   const takeBack = () => {
     const state = removeStone(gate)
     if (state === gate) return
+    takenBack.current += 1
     setGate(state)
     say(`${(state.cart ? 10 : 0) + state.loose} pedras`)
   }
