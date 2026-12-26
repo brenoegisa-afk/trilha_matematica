@@ -21,7 +21,8 @@ export class ParentService {
         // Fetch the actual profiles
         const { data: students, error: studentError } = await supabase
             .from('profiles')
-            .select('*')
+            // Nunca trazer secret_code (hash do PIN) para o navegador.
+            .select('id, name, equipped_avatar, equipped_hero, hero_config, streak, skills_mastery, srs_reviews, node_mastery, session_stats, role, school_id, class_id, user_id')
             .in('id', studentIds);
             
         if (studentError || !students) throw new Error('Erro ao listar dependentes.');

@@ -11,6 +11,10 @@ import {
 import styles from './Tabuada.module.css';
 import { LearningAttemptService } from '../core/services/LearningAttemptService';
 
+// Mesmo espírito do CardModal/Arena: nunca "Errou!", e varia a frase pra não
+// cansar numa sessão com muitos fatos seguidos (achado item 1.3 do plano).
+const WRONG_MESSAGES = ['Quase!', 'Essa foi difícil!', 'Vamos lembrar:'];
+
 export default function Tabuada() {
     const navigate = useNavigate();
     const { players } = useGame();
@@ -23,6 +27,7 @@ export default function Tabuada() {
     const [combo, setCombo] = useState(0);
     const [score, setScore] = useState(0);
     const [toast, setToast] = useState<string | null>(null);
+    const [wrongMessage, setWrongMessage] = useState(WRONG_MESSAGES[0]);
     const shownAt = useRef(Date.now());
     const locked = useRef(false);
     const learningSessionId = useRef(crypto.randomUUID());
@@ -89,6 +94,7 @@ export default function Tabuada() {
             setTimeout(() => nextFact(nextMastery, avoid), justMastered ? 1000 : 650);
         } else {
             setFeedback('wrong');
+            setWrongMessage(WRONG_MESSAGES[Math.floor(Math.random() * WRONG_MESSAGES.length)]);
             setCombo(0);
             playSfx('wrong');
             setTimeout(() => nextFact(nextMastery, avoid), 1500);
@@ -152,7 +158,7 @@ export default function Tabuada() {
 
                 <div className={`${styles.feedbackMsg} ${answerClass}`}>
                     {feedback === 'correct' && 'Isso! 🎉'}
-                    {feedback === 'wrong' && `A resposta era ${current.a * current.b}`}
+                    {feedback === 'wrong' && `${wrongMessage} ${current.a} × ${current.b} = ${current.a * current.b}`}
                 </div>
 
                 <div className={styles.keypad}>

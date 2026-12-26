@@ -1,0 +1,57 @@
+.screen { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 560px; overflow: hidden; background: #cdb776; }
+
+.header { display: flex; align-items: center; gap: 8px; padding: 8px; background: #f7db9d; border-bottom: 4px solid #966737; }
+.title { flex: 1; min-width: 0; text-align: center; }
+.title h1 { font-size: clamp(1rem, 4vw, 1.9rem); line-height: 1.1; color: #0d2547; }
+.title span { font-weight: 800; font-size: .85rem; color: #76512d; }
+.tool { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; padding: 0; font-size: 1.4rem; font-weight: 800; color: #0d2547; background: #fff6df; border: 3px solid #805730; border-radius: 14px; box-shadow: 0 4px 0 #56351c; cursor: pointer; }
+
+.scene { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; pointer-events: none; }
+.floor { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 45%; cursor: pointer; }
+
+.top { position: absolute; z-index: 3; top: 8px; left: 8px; right: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.talk { display: flex; justify-content: center; align-items: stretch; gap: 8px; }
+.bubble { display: flex; align-items: center; gap: 8px; max-width: 420px; min-height: 84px; padding: 6px 12px 6px 6px; background: #fff8e7; border: 3px solid #735133; border-radius: 20px; box-shadow: 0 4px 0 rgba(81,52,28,.55); }
+.bubble img { width: 48px; height: 72px; object-fit: cover; object-position: 50% 0; }
+.bubble p { display: grid; gap: 2px; font-weight: 800; line-height: 1.25; color: #0d2547; }
+.bubble strong { font-size: 1.1rem; }
+.bubble span { font-size: .95rem; color: #76512d; }
+
+.wall { pointer-events: auto; display: grid; grid-template-columns: repeat(5, 52px); gap: 3px; padding: 8px; background: rgba(122,87,49,.82); border: 4px solid #5c3a1f; border-radius: 14px; }
+button.wall { cursor: pointer; }
+.filled, .empty, .tenStone { display: grid; place-items: center; width: 52px; height: 48px; padding: 0; border-radius: 12px 15px 11px 14px; font: 800 1.2rem 'Trebuchet MS', sans-serif; }
+.filled { border: 2px solid #8d6a43; background: linear-gradient(145deg, #f0d9a7, #b99462); box-shadow: inset 3px 3px 4px rgba(255,255,255,.45); animation: settle .35s ease-out; }
+button.filled { cursor: pointer; }
+.tenStone { border: 2px solid #3f6a35; background: linear-gradient(145deg, #cfe0a6, #8fa862); animation: settle .35s ease-out; }
+.empty { border: 2px dashed #f6e2b6; background: rgba(255,246,223,.18); color: #fff; text-shadow: 0 2px 2px #422511; }
+.cartBed { border-radius: 8px 8px 30px 30px; background: #744121; }
+
+.pile { position: absolute; z-index: 4; bottom: 2%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 76px; min-height: 96px; padding: 6px; background: transparent; border: 0; border-radius: 16px; box-shadow: none; cursor: pointer; }
+.pile b, .carried b { min-width: 34px; padding: 0 8px; font-size: 1.4rem; color: #0d2547; background: #fff6df; border: 3px solid #805730; border-radius: 10px; }
+.cluster { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; width: 70px; }
+.stone { width: 22px; height: 18px; border: 2px solid #7a5a37; border-radius: 9px 11px 8px 10px; background: linear-gradient(145deg, #f0d9a7, #a98555); }
+.cart .cluster { width: 116px; padding: 4px; background: #744121; border-radius: 4px 4px 16px 16px; }
+
+.child { position: absolute; z-index: 4; height: 28%; width: 0; pointer-events: none; transition: left .5s linear, bottom .5s linear; }
+.child img { position: absolute; left: 50%; bottom: 0; height: 100%; max-width: none; transform: translateX(-50%); }
+.carried { position: absolute; z-index: 1; left: 50%; bottom: 92%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+.gate { display: flex; flex: none; width: 220px; height: 220px; overflow: hidden; border: 12px solid #a47d4c; border-bottom: 0; border-radius: 110px 110px 0 0; background: #ffe9a8; }
+.gate i { flex: 1; border: 4px solid #3a2417; background: repeating-linear-gradient(90deg, #754421 0 16px, #4c2a16 17px 20px); animation: openLeft 1.2s ease .3s forwards; transform-origin: left; }
+.gate i:last-child { transform-origin: right; animation-name: openRight; }
+
+@keyframes settle { from { opacity: .3; transform: translateY(-14px); } }
+@keyframes openLeft { to { transform: perspective(300px) rotateY(76deg); } }
+@keyframes openRight { to { transform: perspective(300px) rotateY(-76deg); } }
+
+@media (max-width: 420px) {
+  .talk { align-self: stretch; flex-direction: column; align-items: center; gap: 4px; }
+  .bubble { width: 100%; min-height: 0; }
+  .bubble img { width: 32px; height: 48px; }
+  .bubble strong { font-size: 1rem; }
+}
+
+@media (min-width: 800px) {
+  .gateWall { grid-template-columns: repeat(10, 52px); }
+}

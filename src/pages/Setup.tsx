@@ -41,7 +41,6 @@ export default function Setup() {
     const [selectedStudentId, setSelectedStudentId] = useState('');
     const [secretCode, setSecretCode] = useState('');
     const [classLoading, setClassLoading] = useState(false);
-    const [consentChecked, setConsentChecked] = useState(false);
     const [classActiveFocus, setClassActiveFocus] = useState<string | null>(null);
     const [currentClassId, setCurrentClassId] = useState<string | null>(null);
 
@@ -53,11 +52,9 @@ export default function Setup() {
         if (!classCode.trim()) return;
         setClassLoading(true);
         try {
-            const { data: classData, error: classError } = await supabase
-                .from('classes')
-                .select('id, active_focus_skill')
-                .eq('access_code', classCode.toUpperCase())
-                .single();
+            const { data: classRows, error: classError } = await supabase
+                .rpc('get_class_by_code', { p_access_code: classCode.toUpperCase() });
+            const classData = (classRows as { id: string; active_focus_skill: string | null }[] | null)?.[0];
 
             if (classError || !classData) {
                 alert('Código de Turma inválido!');
@@ -350,22 +347,15 @@ export default function Setup() {
                             ✨ O brilho do seu herói será preparado automaticamente para a aventura.
                         </p>
 
-                        <label className={styles.consentLabel}>
-                            <input
-                                className={styles.consentCheckbox}
-                                type="checkbox"
-                                checked={consentChecked}
-                                onChange={e => setConsentChecked(e.target.checked)}
-                            />
-                            <span className={styles.consentIndicator} aria-hidden="true">✓</span>
-                            <span>Concordo que os dados inseridos sejam usados exclusivamente para fins pedagógicos nesta plataforma.</span>
-                        </label>
+                        <p style={{ margin: '0 0 16px', textAlign: 'center', fontSize: '0.8rem', color: 'var(--color-ink)' }}>
+                            Seu nome e seu progresso são usados só para aprender. Dúvidas? Fale com seu professor ou responsável.
+                        </p>
 
                         <button 
                             className="btn-primary" 
                             style={{ width: '100%', padding: '15px' }}
                             onClick={handleAddPlayer} 
-                            disabled={!selectedStudentId || secretCode.length < 4 || !consentChecked}
+                            disabled={!selectedStudentId || secretCode.length < 4}
                         >
                             ➕ Adicionar Herói!
                         </button>

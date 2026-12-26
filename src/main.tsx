@@ -35,6 +35,7 @@ const queryClient = new QueryClient({
 // Dynamic Imports for Heavy 3D Experimental Routes
 const Mundo3D = React.lazy(() => import('./experimental/Mundo3D'));
 const MathRunner = React.lazy(() => import('./experimental/MathRunner/MathRunner'));
+const NehemiahPrototype = React.lazy(() => import('./experimental/NehemiahPrototype/NehemiahPrototype'));
 
 const router = createBrowserRouter([
   {
@@ -77,6 +78,14 @@ const router = createBrowserRouter([
         <MathRunner />
       </React.Suspense>
     ) 
+  },
+  {
+    path: '/prototipo-neemias',
+    element: (
+      <React.Suspense fallback={<div style={{ display: 'grid', placeItems: 'center', minHeight: '100vh', background: '#f3d89d', color: '#17345b' }}><h2>Preparando a jornada...</h2></div>}>
+        <NehemiahPrototype />
+      </React.Suspense>
+    )
   }
 ])
 

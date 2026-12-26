@@ -1,12 +1,12 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import styles from './HomeButton.module.css';
+import { showsHomeButton } from './showsHomeButton';
 
 export default function HomeButton() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Don't show on Home or Hub itself
-    if (location.pathname === '/' || location.pathname === '/hub') {
+    if (!showsHomeButton(location.pathname)) {
         return null;
     }
 

@@ -80,8 +80,8 @@ export class DiagnosticEngine {
 
         return Array.from(bySkill.values()).flatMap(nodes => {
             const eligible = nodes.filter(node => node.depth <= targetDepth);
-            const starting = (eligible.length ? eligible : nodes)
-                .sort((a, b) => b.depth - a.depth)[0];
+            // Eixo sem conteúdo para a série fica fora do diagnóstico.
+            const starting = eligible.sort((a, b) => b.depth - a.depth)[0];
             return starting ? [starting] : [];
         });
     }

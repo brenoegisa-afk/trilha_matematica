@@ -7,6 +7,7 @@ interface SyncStore {
     syncQueue: SaveProfile[];
     addToQueue: (profile: SaveProfile) => void;
     removeFromQueue: (id: string) => void;
+    requeue: (id: string) => void;
     attemptQueue: LearningAttempt[];
     addAttempt: (attempt: LearningAttempt) => void;
     removeAttempt: (attemptId: string) => void;
@@ -22,6 +23,9 @@ export const useSyncStore = create<SyncStore>()(
             })),
             removeFromQueue: (id) => set((state) => ({
                 syncQueue: state.syncQueue.filter(p => p.id !== id)
+            })),
+            requeue: (id) => set((state) => ({
+                syncQueue: [...state.syncQueue.filter(p => p.id !== id), ...state.syncQueue.filter(p => p.id === id)]
             })),
             attemptQueue: [],
             addAttempt: (attempt) => set(state => ({ attemptQueue: state.attemptQueue.some(a => a.attemptId === attempt.attemptId) ? state.attemptQueue : [...state.attemptQueue, attempt] })),

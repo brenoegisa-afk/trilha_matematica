@@ -4,6 +4,7 @@ import { supabase } from '../utils/supabaseClient';
 import styles from './TeacherDashboard.module.css';
 import { StudentManager } from './StudentManager';
 import TeacherSessionMonitor from '../components/TeacherSessionMonitor';
+import { activitySummary, lastSevenDays, type Day } from '../core/learning/weeklyActivity';
 
 
 interface ClassData {
@@ -23,6 +24,9 @@ export default function TeacherDashboard() {
     const [activeStudentClass, setActiveStudentClass] = useState<ClassData | null>(null);
     const [activeMonitorClass, setActiveMonitorClass] = useState<ClassData | null>(null);
     const [classStats, setClassStats] = useState<Record<string, { studentCount: number, questionCount: number }>>({});
+
+    // null = carregando; 'error' = não deu para ler (nunca mostrar zero nesse caso)
+    const [activity, setActivity] = useState<{ days: Day[]; counts: number[] } | 'error' | null>(null);
 
     // V2 Modal States
     const [classToDelete, setClassToDelete] = useState<ClassData | null>(null);
@@ -57,6 +61,7 @@ export default function TeacherDashboard() {
         if (!error && data) {
             setClasses(data);
             fetchStats(data);
+            fetchActivity(data);
         }
         setLoading(false);
     };
@@ -111,6 +116,23 @@ export default function TeacherDashboard() {
         } catch (error) {
             console.error("Error fetching class stats", error);
         }
+    };
+
+    const fetchActivity = async (classesList: ClassData[]) => {
+        const days = lastSevenDays(new Date());
+        if (classesList.length === 0) {
+            setActivity({ days, counts: days.map(() => 0) });
+            return;
+        }
+        const classIds = classesList.map(c => c.id);
+        // Só a contagem de cada dia: não esbarra no limite de linhas da consulta.
+        const results = await Promise.all(days.map(day => supabase
+            .from('learning_attempts')
+            .select('attempt_id', { count: 'exact', head: true })
+            .in('class_id', classIds)
+            .gte('occurred_at', day.start.toISOString())
+            .lt('occurred_at', day.end.toISOString())));
+        setActivity(results.some(r => r.error) ? 'error' : { days, counts: results.map(r => r.count ?? 0) });
     };
 
     // V2: Summary Stats
@@ -228,17 +250,25 @@ export default function TeacherDashboard() {
                         <label>Questões no Banco</label>
                         <div className={styles.statValue}>📝 {totalQuestions}</div>
                     </div>
-                    {/* NEW: Global Weekly Engagement Placeholder/Calc */}
                     <div className={`${styles.statCard} ${styles.wideCard}`}>
-                        <label>Engajamento Semanal (Média)</label>
-                        <div className={styles.chartPlaceholder}>
-                            <div className={styles.chartBar} style={{ height: '40%' }}></div>
-                            <div className={styles.chartBar} style={{ height: '70%' }}></div>
-                            <div className={styles.chartBar} style={{ height: '90%' }}></div>
-                            <div className={styles.chartBar} style={{ height: '60%' }}></div>
-                            <div className={styles.chartBar} style={{ height: '85%' }}></div>
-                        </div>
-                        <small>Atividade crescente nos últimos 5 dias 📈</small>
+                        <label>Respostas nos últimos 7 dias</label>
+                        {activity && activity !== 'error' ? (
+                            <>
+                                <div className={styles.chartPlaceholder} aria-hidden="true">
+                                    {activity.counts.map((count, i) => (
+                                        <div
+                                            key={activity.days[i].label}
+                                            className={styles.chartBar}
+                                            title={`${activity.days[i].label}: ${count}`}
+                                            style={{ height: `${(count / Math.max(1, ...activity.counts)) * 100}%`, opacity: count ? undefined : 0.25 }}
+                                        />
+                                    ))}
+                                </div>
+                                <small>{activitySummary(activity.counts)}</small>
+                            </>
+                        ) : (
+                            <p>{activity === 'error' ? 'Não foi possível carregar a atividade.' : 'Carregando...'}</p>
+                        )}
                     </div>
                 </div>
 

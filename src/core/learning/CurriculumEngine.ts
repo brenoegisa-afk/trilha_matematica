@@ -76,7 +76,14 @@ export class CurriculumEngine {
         const mastered = this.getMasteredNodes(player);
         const nodeMastery = this.getNodeMasteryMap(player);
 
-        let frontier = CurriculumGraph.getFrontierNodes(mastered, subjectId);
+        // Quem já acertou o suficiente e só espera o dia da revisão segue em
+        // frente. O nó continua sem "domínio" e volta quando a revisão vencer.
+        const unlocked = new Set(mastered);
+        for (const data of Object.values(nodeMastery)) {
+            if (this.isAwaitingReview(data)) unlocked.add(data.nodeId);
+        }
+
+        let frontier = CurriculumGraph.getFrontierNodes(unlocked, subjectId);
         const placementDepth = Math.max(0, ...Object.values(nodeMastery)
             .filter(item => item.placementPassed)
             .map(item => CurriculumGraph.getNode(item.nodeId)?.depth || 0));
@@ -175,6 +182,16 @@ export class CurriculumEngine {
         // Fallback absoluto: retorna o primeiro nó raiz do assunto
         const roots = CurriculumGraph.getRootNodes(subjectId);
         return roots[0] || CurriculumGraph.getAllNodes()[0];
+    }
+
+    private static isAwaitingReview(nm: NodeMastery): boolean {
+        const node = CurriculumGraph.getNode(nm.nodeId);
+        if (!node || nm.mastered || !nm.reviewDueAt) return false;
+        const attempts = nm.independentAttempts || 0;
+        return new Date(nm.reviewDueAt) > new Date()
+            && nm.points >= node.masteryThreshold
+            && attempts >= this.MIN_ATTEMPTS_TO_MASTER
+            && (nm.independentSuccesses || 0) / attempts >= 0.8;
     }
 
     private static pickBalancedNode(

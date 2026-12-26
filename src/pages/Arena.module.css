@@ -164,6 +164,10 @@
     padding: 20px;
 }
 
+.optionBtn:disabled {
+    opacity: 0.6;
+}
+
 .correct {
     background: var(--color-green);
     transform: scale(1.05);
@@ -172,6 +176,27 @@
 .wrong {
     animation: shake 0.4s;
     background: #ffa8a8;
+}
+
+.correctReveal {
+    background: var(--color-green) !important;
+    color: white;
+    opacity: 1 !important;
+}
+
+.wrongSelected {
+    background: #ffa8a8 !important;
+    opacity: 1 !important;
+}
+
+.feedbackMsg {
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    background: #fff3cd;
+    color: #664d03;
+    font-weight: 700;
+    text-align: center;
 }
 
 @keyframes shake {

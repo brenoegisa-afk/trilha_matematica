@@ -7,7 +7,7 @@ import type { SaveProfile } from '../utils/saveSystem';
 import { LearningAttemptService } from '../core/services/LearningAttemptService';
 
 export function CloudSyncProvider() {
-    const { syncQueue, removeFromQueue, attemptQueue, removeAttempt } = useSyncStore();
+    const { syncQueue, removeFromQueue, requeue, attemptQueue, removeAttempt } = useSyncStore();
 
     const { mutate, isPending } = useMutation({
         mutationFn: async (profile: SaveProfile) => {
@@ -70,6 +70,8 @@ export function CloudSyncProvider() {
             console.log(`Cloud Sync Concluído: Profile ${id}`);
             removeFromQueue(id);
         },
+        // Item recusado vai para o fim: não bloqueia os perfis seguintes.
+        onError: (_error, profile) => requeue(profile.id),
         retry: 5, // React Query's magic exponential backoff offline retry!
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     });

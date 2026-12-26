@@ -48,3 +48,16 @@ describe('DiagnosticEngine', () => {
         expect(placement.__diagnostic_math_v2?.diagnosticVersion).toBe('v2');
     });
 });
+
+describe('DiagnosticEngine limitado à série', () => {
+    it.each(['1', '2'] as const)('não apresenta conteúdo acima do %sº ano', grade => {
+        const evidence: Parameters<typeof DiagnosticEngine.getNextNode>[2] = [];
+        let node = DiagnosticEngine.getNextNode('math', grade, evidence);
+        while (node) {
+            expect(node.depth).toBeLessThanOrEqual(Number(grade));
+            evidence.push({ nodeId: node.id, skillId: node.skillId, isCorrect: true, supportLevel: 'none' });
+            node = DiagnosticEngine.getNextNode('math', grade, evidence);
+        }
+        expect(evidence.length).toBeGreaterThan(0);
+    });
+});

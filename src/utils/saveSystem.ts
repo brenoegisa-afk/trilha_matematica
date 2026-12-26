@@ -139,6 +139,25 @@ export async function getGlobalRanking() {
     }
 }
 
+/** Guarda localmente o perfil vindo da nuvem, sem reenviar nem criar temporário. */
+export function saveRemoteProfile(remote: Partial<SaveProfile> & { id: string; name: string }): SaveProfile {
+    const profiles = getSavedProfiles();
+    const index = profiles.findIndex(p => p.id === remote.id);
+    const defined = Object.fromEntries(Object.entries(remote).filter(([, value]) => value !== undefined));
+    const defaults: Partial<SaveProfile> = {
+        equippedAvatar: '', unlockedAvatars: [], gamesPlayed: 0, totalScore: 0, stars: 0, streak: 1
+    };
+    const merged = {
+        ...defaults,
+        ...profiles[index],
+        ...defined
+    } as unknown as SaveProfile;
+    if (index === -1) profiles.push(merged);
+    else profiles[index] = merged;
+    saveProfiles(profiles);
+    return merged;
+}
+
 export function updateProfile(id: string, updates: Partial<SaveProfile>): SaveProfile | null {
     const profiles = getSavedProfiles();
     const index = profiles.findIndex(p => p.id === id);
